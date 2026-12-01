@@ -1,42 +1,82 @@
 import 'package:flutter/material.dart';
+import 'package:paisesgui/data/repositories/weather_repository.dart';
 
-class MyWeatherInfo extends StatelessWidget {
-  const MyWeatherInfo({super.key});
+class MyWeatherInfo extends StatefulWidget {
+  const MyWeatherInfo({
+    super.key,
+    required this.latitud,
+    required this.longitud,
+    });
+
+  final double? latitud;
+  final double? longitud;
+
+  @override
+  State<MyWeatherInfo> createState() => _MyWeatherInfoState();
+}
+
+class _MyWeatherInfoState extends State<MyWeatherInfo> {
+  late Future<dynamic> clima;
+
+  @override
+  void initState() {
+  super.initState();
+
+  clima = RepositoryWeather.obtenerClima(
+    longitud: widget.longitud!,
+    latitud: widget.latitud!,
+  );
+}
 
   @override
   Widget build(BuildContext context) {
+    return FutureBuilder(
+      future: clima, 
+      builder: (context, asyncSnapshot) {
+        if (!asyncSnapshot.hasData) {
+        return const Center(
+          child: CircularProgressIndicator(),
+        );
+      }
+
+    String temperatura = asyncSnapshot.data["current_weather"]["temperature"].toString();
+    String velViento = asyncSnapshot.data["current_weather"]["windspeed"].toString();
+    String direccionViento = asyncSnapshot.data["current_weather"]["winddirection"].toString();
+    String codigo = asyncSnapshot.data["current_weather"]["weathercode"].toString();
 
     return Column(
+  children: [
+    _obtenerIconoTiempo(codigo),
+    Row(
+      mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        _obtenerIconoTiempo("0"),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            const Icon(
-              Icons.thermostat,
-              size: 35,
-            ),
-            Text(
-              "5º",
-              style: Theme.of(context).textTheme.headlineMedium,
-            ),
-          ],
+        const Icon(
+          Icons.thermostat,
+          size: 35,
         ),
-        const SizedBox(height: 20),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            const Icon(Icons.wind_power, size: 35),
-            const SizedBox(width: 30),
-            Text(
-              "20 km/h",
-              style: Theme.of(context).textTheme.headlineSmall,
-            ),
-            const SizedBox(width: 30),
-            obtenerWidgetDireccionViento("0.0", context),
-          ],
+        Text(
+          "$temperaturaº",
+          style: Theme.of(context).textTheme.headlineMedium,
         ),
       ],
+    ),
+    const SizedBox(height: 20),
+    Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        const Icon(Icons.wind_power, size: 35),
+        const SizedBox(width: 30),
+        Text(
+          "${velViento}km/h",
+          style: Theme.of(context).textTheme.headlineSmall,
+        ),
+        const SizedBox(width: 30),
+        obtenerWidgetDireccionViento(direccionViento, context),
+      ],
+    ),
+  ],
+);
+      },
     );
   }
 
@@ -81,7 +121,6 @@ class MyWeatherInfo extends StatelessWidget {
   }
 
   // Codigos de https://open-meteo.com/en/docs/dwd-api
-
   Widget _obtenerIconoTiempo(String value) {
     Set<String> sol = <String>{"0"};
     Set<String> pocasNubes = <String>{"1", "2", "3"};

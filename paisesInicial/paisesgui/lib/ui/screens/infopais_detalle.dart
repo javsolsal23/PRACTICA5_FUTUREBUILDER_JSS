@@ -1,7 +1,8 @@
 
 
 import 'package:flutter/material.dart';
-import 'package:paisesgui/data/repositories/paises_repository_p4.dart';
+import 'package:paisesgui/config/config.dart';
+import 'package:paisesgui/data/repositories/paises_repository.dart';
 import 'package:paisesgui/domain/entities/pais.dart';
 import 'package:paisesgui/ui/widgets/my_weather_info.dart';
 
@@ -9,12 +10,19 @@ class InfoPaisDetalle extends StatelessWidget {
   InfoPaisDetalle({super.key, required this.nombrePais});
 
   final String nombrePais;
-  final PaisesRepository _repository = PaisesRepository();
+  final PaisesRepository _repository = PaisesRepository(Config.urlApi);
 
 
   @override
   Widget build(BuildContext context) {
-    Pais pais = _repository.infoPais(nombrePais);
+    
+    return FutureBuilder(
+      future: _repository.infoPais(nombrePais), 
+      builder: (context, asyncSnapshot) {
+        if (!asyncSnapshot.hasData) {
+          return Center(child: CircularProgressIndicator());
+        }
+      
 
     // TO-DO
     // Añadir la información siguiente sobre el país:
@@ -27,7 +35,10 @@ class InfoPaisDetalle extends StatelessWidget {
     return SingleChildScrollView(
         child: Column(
           children: [
-            MyWeatherInfo(),
+            MyWeatherInfo(
+              latitud: asyncSnapshot.data!.latitud,
+              longitud: asyncSnapshot.data!.longitud,
+            ),
             SizedBox(height: 20),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 100.0),
@@ -40,7 +51,7 @@ class InfoPaisDetalle extends StatelessWidget {
                         'Población: '
                       ),
                       Text(
-                        '${pais.poblacion}'
+                        '${asyncSnapshot.data!.poblacion}'
                       ),
                     ]
                   ),
@@ -51,7 +62,7 @@ class InfoPaisDetalle extends StatelessWidget {
                         'Latitud: '
                       ),
                       Text(
-                        '${pais.latitud}'
+                        '${asyncSnapshot.data!.latitud}'
                       )
                     ]
                   ),
@@ -62,7 +73,7 @@ class InfoPaisDetalle extends StatelessWidget {
                         'Longitud: '
                       ),
                       Text(
-                        '${pais.longitud}'
+                        '${asyncSnapshot.data!.longitud}'
                       )
                     ]
                   ),
@@ -71,6 +82,8 @@ class InfoPaisDetalle extends StatelessWidget {
             )
         ],
       ),
+    );
+      }
     );
   }
 }

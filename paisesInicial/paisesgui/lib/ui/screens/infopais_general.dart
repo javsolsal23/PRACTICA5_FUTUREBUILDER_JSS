@@ -1,7 +1,8 @@
 
 import 'package:flutter/material.dart';
-import 'package:paisesgui/data/repositories/paises_repository_p4.dart';
+import 'package:paisesgui/data/repositories/paises_repository.dart';
 import 'package:paisesgui/domain/entities/pais.dart';
+import 'package:paisesgui/config/config.dart';
 
 class InfoPaisGeneral extends StatelessWidget {
   InfoPaisGeneral({super.key, required this.nombrePais});
@@ -9,68 +10,66 @@ class InfoPaisGeneral extends StatelessWidget {
   final String nombrePais;  
 
     // Referencia al repositorio, de donde obtendremos la lista de continentes
-  final PaisesRepository _repository = PaisesRepository();
+  final PaisesRepository _repository = PaisesRepository(Config.urlApi);
 
 
   @override
   Widget build(BuildContext context) {
 
-    // Recogemos el país del repositorio
-    Pais pais = _repository.infoPais(nombrePais);
+    return  FutureBuilder(
+            future: _repository.infoPais(nombrePais),
+            builder: (context, asyncSnapshot) {
+              if (!asyncSnapshot.hasData) {
+                      return Center(child: const CircularProgressIndicator());
+                    }
     
-    // TO-DO
-    // Añadir la información siguiente sobre el país:
-    // Imagen, nombre, capital y descripción, de forma similar a como se muestra en el enunciado
-
-    // Podéis utilizar los widgets y contenedores que consideréis oportunos (Containers, SingleChildScrollView, Columns, etc)
-    // Debéis tener en cuenta no sobrepasar los límites y dibujar fuera del espacio disponible
-    // Para comprobar que no os salís, podéis probar a girar el dispositivo (si lo estáis haciendo sobre Android)
-
     return SingleChildScrollView(
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Center(
-              child: Image.network(
-                pais.imagen ?? '',
-                width: 300,
-                height: 200,
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.only(
-                left: 50.0,
-                right: 50.0,
-              ),
-              child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    pais.nombre,
-                    style: const TextStyle(
-                      fontSize: 24,
+                  Center(
+                    child: Image.network(
+                      asyncSnapshot.data!.imagen ?? '',
+                      width: 300,
+                      height: 200,
                     ),
                   ),
-                  const SizedBox(height: 2),
-                  Text(
-                    'Capital: ${pais.capital}',
-                    style: const TextStyle(fontSize: 16,
-                    color: Color.fromARGB(255, 100, 99, 99)),
-                  ),
-                  const SizedBox(height: 16),
                   Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 6.0),
-                    child: Text(
-                      pais.descripcion ?? '',
-                      textAlign: TextAlign.justify,
-                      style: const TextStyle(fontSize: 10),
+                    padding: const EdgeInsets.only(
+                      left: 50.0,
+                      right: 50.0,
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          asyncSnapshot.data!.nombre,
+                          style: const TextStyle(
+                            fontSize: 24,
+                          ),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          'Capital: ${asyncSnapshot.data!.capital}',
+                          style: const TextStyle(fontSize: 16,
+                          color: Color.fromARGB(255, 100, 99, 99)),
+                        ),
+                        const SizedBox(height: 16),
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 6.0),
+                          child: Text(
+                            asyncSnapshot.data!.descripcion ?? '',
+                            textAlign: TextAlign.justify,
+                            style: const TextStyle(fontSize: 10),
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                 ],
               ),
-            ),
-          ],
-        ),
-      );
+            );
+            },
+        );
   }
 }
